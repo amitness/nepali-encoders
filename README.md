@@ -110,10 +110,10 @@ Alternatively, run it directly without activating the environment:
 uv run train.py
 ```
 
-Use a local tokenizer directory or override settings as needed:
+The script loads its default configuration from `configs/modernbert-base-ne.yaml`. Pass `--config` to use another YAML file, and any CLI arguments override values from the config:
 
 ```bash
-python train.py --tokenizer-path tokenizer-v2-50k
+python train.py --config configs/modernbert-base-ne.yaml --max-steps 1000 --tokenizer-path tokenizer-v2-50k
 ```
 
 Run `python train.py --help` to see all options. If the default tokenizer repository is private, authenticate with `hf auth login` first.

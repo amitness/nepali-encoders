@@ -10,6 +10,7 @@ dependencies = [
     "huggingface-hub>=2.4",
     "numpy",
     "pyarrow",
+    "pyyaml",
     "safetensors",
     "tokenizers",
     "torch",

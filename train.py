@@ -23,10 +23,12 @@ import tempfile
 import time
 import urllib.request
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pyarrow.parquet as pq
 import torch
+import yaml
 from datasets import Dataset, DatasetDict, load_dataset, load_from_disk
 from huggingface_hub import snapshot_download
 from tokenizers import (
@@ -1405,9 +1407,44 @@ def run_training(args: argparse.Namespace) -> None:
         torch.distributed.destroy_process_group()
 
 
+DEFAULT_CONFIG_PATH = (
+    Path(__file__).resolve().parent / "configs" / "modernbert-base-ne.yaml"
+)
+
+
+def load_yaml_config(path: Path) -> dict[str, Any]:
+    """Load a YAML config mapping CLI argument names to values."""
+    if not path.is_file():
+        raise FileNotFoundError(f"Config file not found: {path}")
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        raise ValueError(f"Config file must contain a YAML mapping: {path}")
+    return data
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    pre_parser = argparse.ArgumentParser(add_help=False)
+    pre_parser.add_argument("--config", type=str, default=None)
+    pre_args, _ = pre_parser.parse_known_args(raw_argv)
+    config_path = (
+        Path(pre_args.config).expanduser() if pre_args.config else DEFAULT_CONFIG_PATH
+    )
+    config_values = load_yaml_config(config_path)
+
     parser = argparse.ArgumentParser(
         description="Pretrain ModernBERT-base from scratch for Nepali (CC-100)."
+    )
+    parser.add_argument(
+        "--config",
+        type=str,
+        default=str(config_path),
+        help=(
+            "Path to a YAML config file (default: "
+            f"{DEFAULT_CONFIG_PATH.relative_to(Path(__file__).resolve().parent)})."
+        ),
     )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
@@ -1467,7 +1504,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=float,
         default=0.0,
         help=(
-            "Optional wall-clock budget in minutes (including data prep); " 
+            "Optional wall-clock budget in minutes (including data prep); "
             "training stops cleanly when reached. Set 0 to disable the limit."
         ),
     )
@@ -1593,7 +1630,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--prepared-data-dir", type=str, default=None, help=argparse.SUPPRESS)
     parser.add_argument("--transferred-init-dir", type=str, default=None, help=argparse.SUPPRESS)
     parser.add_argument("--deadline-epoch", type=float, default=None, help=argparse.SUPPRESS)
-    return parser.parse_args(argv)
+
+    valid_dests = {action.dest for action in parser._actions if action.dest != "help"}
+    unknown_keys = sorted(set(config_values) - valid_dests)
+    if unknown_keys:
+        raise ValueError(
+            f"Unknown config key(s) in {config_path}: {', '.join(unknown_keys)}"
+        )
+    parser.set_defaults(**config_values)
+    return parser.parse_args(raw_argv)
 
 
 def main(argv: list[str] | None = None) -> int:
