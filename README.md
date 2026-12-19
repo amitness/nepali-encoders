@@ -8,6 +8,8 @@ A collection of state-of-the-art pretrained transformer encoders for the Nepali 
 
 Model: [`amitness/modernbert-base-ne`](https://huggingface.co/amitness/modernbert-base-ne)
 
+The training code is in [`train.py`](./train.py).
+
 ### Usage
 
 #### Masked language modeling (`fill-mask`)
