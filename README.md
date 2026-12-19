@@ -86,6 +86,7 @@ The pretraining corpus is 85% [`IRIIS-RESEARCH/Nepali-Text-Corpus`](https://hugg
 
 - **Initialization:** warm-started from `jhu-clsp/mmBERT-base` with a mean-subtoken vocabulary transfer (exact special-token mapping + 6,842 exact token copies + 43,521 mean-subtoken copies).
 - **Objective:** masked language modeling with `mlm_probability=0.30` and `sparse_prediction=True`.
+- **Scaling:** we applied Chinchilla scaling laws to set the training budget to ~2B tokens.
 - **Training setup:** 2× Tesla T4 on free Kaggle GPUs, 65,536 tokens/step (128 sequences × 512 tokens), `adamw_torch_fused`, `fp16`, `sdpa`, `torch.compile`, `lr=3e-4`, `β1=0.9`, `β2=0.98`, `weight_decay=0.01`, warmup 500 steps, warmup-stable-decay schedule with 15% cosine decay.
 - **Final checkpoint:** 30,000 steps = ~1.97B tokens; validation MLM loss `2.0217` (perplexity `7.55`).
 
