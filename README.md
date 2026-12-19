@@ -89,6 +89,35 @@ The pretraining corpus is 85% [`IRIIS-RESEARCH/Nepali-Text-Corpus`](https://hugg
 - **Training setup:** 2× Tesla T4 on free Kaggle GPUs, 65,536 tokens/step (128 sequences × 512 tokens), `adamw_torch_fused`, `fp16`, `sdpa`, `torch.compile`, `lr=3e-4`, `β1=0.9`, `β2=0.98`, `weight_decay=0.01`, warmup 500 steps, warmup-stable-decay schedule with 15% cosine decay.
 - **Final checkpoint:** 30,000 steps = ~1.97B tokens; validation MLM loss `2.0217` (perplexity `7.55`).
 
+### Training
+
+Set up the environment with [uv](https://docs.astral.sh/uv/) (Python 3.11 is pinned in `.python-version`):
+
+```bash
+uv sync
+source .venv/bin/activate
+```
+
+Then run the training script from the repository root:
+
+```bash
+python train.py
+```
+
+Alternatively, run it directly without activating the environment:
+
+```bash
+uv run train.py
+```
+
+Use a local tokenizer directory or override settings as needed:
+
+```bash
+python train.py --tokenizer-path tokenizer-v2-50k
+```
+
+Run `python train.py --help` to see all options. If the default tokenizer repository is private, authenticate with `hf auth login` first.
+
 ### Evaluation
 
 Official [NLUE benchmark](https://aclanthology.org/2025.findings-ijcnlp.119.pdf) [Nyachhyon et al., 2025] results with identical hyperparameters across all models (`lr=3e-5`, `weight_decay=0.01`, `seed=42`, 10% linear warmup, `fp16`, max sequence length ≤ 256):
@@ -111,7 +140,9 @@ Official [NLUE benchmark](https://aclanthology.org/2025.findings-ijcnlp.119.pdf)
 
 `roberta-base-ne` is an older Nepali RoBERTa model trained from scratch in January 2021 on the Nepali subset of [CC-100](http://data.statmt.org/cc-100/). A lot of subsequent work has used it as a baseline and improved upon it (see [Citations](#citations)). The training code and requirements are in the [`roberta-base-ne`](./roberta-base-ne) folder.
 
-### Training
+<details>
+<summary>Training</summary>
+
 To start the training with default settings, run:
 ```shell
 python roberta-base-ne/train.py
@@ -128,6 +159,8 @@ python roberta-base-ne/train.py --dataset-portion "50%" --epochs 1
 ```
 
 All default values are defined in the script's argparse configuration.
+
+</details>
 
 ## Citations
 

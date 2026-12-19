@@ -3,7 +3,7 @@ name = "nepali-encoders"
 version = "0.1.0"
 description = "A collection of state-of-the-art pretrained transformer encoders for the Nepali language."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "accelerate",
     "datasets",
